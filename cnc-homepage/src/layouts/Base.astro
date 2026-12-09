@@ -1,0 +1,40 @@
+---
+import '../styles/global.css';
+import { getCollection } from 'astro:content';
+import { ui, inLang, slugOf, type Lang, url } from '../i18n';
+
+interface Props { lang: Lang; title: string; description: string; path: string }
+const { lang, title, description, path } = Astro.props;
+const t = ui[lang];
+const other = lang === 'de' ? 'en' : 'de';
+const nav = (await getCollection('pages', inLang(lang))).sort((a, b) => a.data.order - b.data.order);
+const current = url(`${lang}/${path}`);
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title} · {t.site}</title>
+    <link rel="alternate" hreflang={lang} href={current} />
+    <link rel="alternate" hreflang={other} href={url(`${other}/${path}`)} />
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="logo" href={url(`${lang}/`)}>⚙ {t.site}</a>
+        <nav>
+          {nav.map((p) => {
+            const href = url(`${lang}/${slugOf(p.id)}/`);
+            return <a href={href} aria-current={current === href ? 'page' : undefined}>{p.data.title}</a>;
+          })}
+          <a href={url(`${lang}/blog/`)}>{t.blog}</a>
+          <a class="lang" href={url(`${other}/${path}`)} lang={other}>{t.other}</a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap"><slot /></main>
+    <footer><div class="wrap">{t.footer}</div></footer>
+  </body>
+</html>

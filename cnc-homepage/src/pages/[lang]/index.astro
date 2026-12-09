@@ -1,0 +1,53 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { languages, ui, inLang, slugOf, type Lang, url } from '../../i18n';
+
+export function getStaticPaths() {
+  return languages.map((lang) => ({ params: { lang } }));
+}
+const lang = Astro.params.lang as Lang;
+const t = ui[lang];
+const topics = (await getCollection('pages', inLang(lang))).sort((a, b) => a.data.order - b.data.order);
+const posts = (await getCollection('blog', inLang(lang)))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()).slice(0, 3);
+---
+<Base lang={lang} title={t.home} description={t.heroText} path="">
+  <section class="hero">
+    <div>
+      <h1>{t.heroTitle}</h1>
+      <p>{t.heroText}</p>
+      <a class="button" href={url(`${lang}/${slugOf(topics[0].id)}/`)}>{t.cta}</a>
+    </div>
+    <svg viewBox="0 0 320 240" aria-hidden="true">
+      <path d="M40 200V50h240v150" fill="none" stroke="currentColor" stroke-width="10"/>
+      <rect x="20" y="200" width="280" height="18" rx="4" fill="currentColor"/>
+      <rect x="132" y="38" width="56" height="70" rx="8" class="accent"/>
+      <path d="M152 108h16v30l-8 14-8-14z" fill="currentColor"/>
+      <rect x="90" y="170" width="140" height="30" rx="4" fill="none" stroke="currentColor" stroke-width="4"/>
+      <path d="M105 170q25-22 55-18t55 18" fill="none" class="trace" stroke-width="4" stroke-dasharray="8 6"/>
+    </svg>
+  </section>
+
+  <h2>{t.topics}</h2>
+  <div class="grid">
+    {topics.map((p) => (
+      <a class="card" href={url(`${lang}/${slugOf(p.id)}/`)}>
+        <span class="num">0{p.data.order}</span>
+        <h3>{p.data.title}</h3>
+        <p>{p.data.description}</p>
+      </a>
+    ))}
+  </div>
+
+  <h2>{t.latest}</h2>
+  <div class="grid">
+    {posts.map((p) => (
+      <a class="card" href={url(`${lang}/blog/${slugOf(p.id)}/`)}>
+        <time>{p.data.pubDate.toLocaleDateString(lang)}</time>
+        <h3>{p.data.title}</h3>
+        <p>{p.data.description}</p>
+      </a>
+    ))}
+  </div>
+</Base>

@@ -1,0 +1,15 @@
+---
+// Startadresse: leitet je nach Browsersprache weiter / redirects by browser language
+import { url } from '../i18n';
+---
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <title>Werkstatt-CNC</title>
+    <script is:inline define:vars={{ de: url('de/'), en: url('en/') }}>
+      location.replace(navigator.language.toLowerCase().startsWith('de') ? de : en);
+    </script>
+  </head>
+  <body><p><a href={url('de/')}>Deutsch</a> · <a href={url('en/')}>English</a></p></body>
+</html>

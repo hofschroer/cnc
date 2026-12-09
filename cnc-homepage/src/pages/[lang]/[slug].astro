@@ -1,0 +1,25 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { ui, slugOf, type Lang, url } from '../../i18n';
+
+export async function getStaticPaths() {
+  const all = await getCollection('pages');
+  return all.map((entry) => {
+    const lang = entry.id.split('/')[0];
+    const next = all.find((p) => p.id.startsWith(lang + '/') && p.data.order === entry.data.order + 1);
+    return { params: { lang, slug: slugOf(entry.id) }, props: { entry, next } };
+  });
+}
+const lang = Astro.params.lang as Lang;
+const { entry, next } = Astro.props;
+const { Content } = await render(entry);
+---
+<Base lang={lang} title={entry.data.title} description={entry.data.description} path={`${Astro.params.slug}/`}>
+  <article>
+    <h1>{entry.data.title}</h1>
+    <p class="lead">{entry.data.description}</p>
+    <Content />
+    {next && <p><a class="button" href={url(`${lang}/${slugOf(next.id)}/`)}>{ui[lang].next}: {next.data.title} →</a></p>}
+  </article>
+</Base>
